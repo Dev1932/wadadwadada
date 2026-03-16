@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My AI Bot</title>
+
+<style>
+body{
+font-family: Arial;
+background:#0f172a;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.chat-container{
+width:400px;
+height:600px;
+background:#1e293b;
+border-radius:10px;
+display:flex;
+flex-direction:column;
+}
+
+.chat-box{
+flex:1;
+padding:15px;
+overflow-y:auto;
+}
+
+.message{
+margin:10px 0;
+padding:10px;
+border-radius:8px;
+max-width:80%;
+}
+
+.user{
+background:#2563eb;
+align-self:flex-end;
+}
+
+.bot{
+background:#334155;
+}
+
+.input-area{
+display:flex;
+border-top:1px solid #444;
+}
+
+input{
+flex:1;
+padding:10px;
+border:none;
+outline:none;
+background:#0f172a;
+color:white;
+}
+
+button{
+padding:10px 15px;
+background:#2563eb;
+border:none;
+color:white;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+<div id="chat" class="chat-box"></div>
+
+<div class="input-area">
+<input id="userInput" placeholder="Ask anything...">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+</div>
+
+<script>
+
+async function sendMessage(){
+
+let input = document.getElementById("userInput");
+let chat = document.getElementById("chat");
+
+let userText = input.value;
+
+chat.innerHTML += `<div class="message user">${userText}</div>`;
+
+input.value="";
+
+let response = await fetch("https://api.openai.com/v1/chat/completions",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer YOUR_API_KEY"
+},
+
+body:JSON.stringify({
+model:"gpt-4o-mini",
+messages:[
+{role:"user",content:userText}
+]
+})
+
+});
+
+let data = await response.json();
+
+let botText = data.choices[0].message.content;
+
+chat.innerHTML += `<div class="message bot">${botText}</div>`;
+
+chat.scrollTop = chat.scrollHeight;
+
+}
+
+</script>
+
+</body>
+</html>
